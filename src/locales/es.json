@@ -306,7 +306,7 @@
     "contact": "Contacto",
     "identity": "Identidad",
     "roles": "Roles",
-    "verify-hint": "Verificamos tu DNI con RENIEC.",
+    "verify-hint": "Verificamos tu DNI con una consulta a RENIEC simulada (prototipo).",
     "verify-identity": "Validar identidad"
   },
   "vehicle": {
@@ -1010,7 +1010,7 @@
   "iot": {
     "empty": "No tienes dispositivos IoT. Se prestan con el plan IoT.",
     "loaned-at": "Prestado el",
-    "subtitle": "Rastreadores prestados con tu suscripción.",
+    "subtitle": "Rastreadores simulados prestados con tu suscripción: los puntos llegan desde el simulador de GPS.",
     "title": "Dispositivos IoT"
   },
   "api-errors": {
