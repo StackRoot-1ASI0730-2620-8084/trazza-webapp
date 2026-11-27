@@ -58,11 +58,11 @@ async function listTrackingPoints(tripId) {
 }
 
 /**
- * Sends the current position of the carrier's phone.
+ * Sends a position of the trip, from the carrier's phone or from the simulated IoT device.
  * @returns {Promise<{point: TrackingPoint, alert: ?DeviationAlert, tripStatus: string}>}
  */
-async function recordTrackingPoint(tripId, { latitude, longitude, speedKmh = null }) {
-    const { data } = await api.recordTrackingPoint(tripId, { latitude, longitude, speedKmh, source: 'PHONE' });
+async function recordTrackingPoint(tripId, { latitude, longitude, speedKmh = null, source = 'PHONE' }) {
+    const { data } = await api.recordTrackingPoint(tripId, { latitude, longitude, speedKmh, source });
     return { point: new TrackingPoint(data.point), alert: data.alert ? new DeviationAlert(data.alert) : null, tripStatus: data.tripStatus };
 }
 
