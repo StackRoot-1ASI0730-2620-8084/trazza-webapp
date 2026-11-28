@@ -2,9 +2,11 @@
 import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import {routingApi} from "../../infrastructure/routing-api.js";
 
 /**
- * Read-only map of a route: labeled stops joined by a dashed line, the GPS track and the deviation alerts.
+ * Read-only map of a route: labeled stops joined by the street route (OSRM), the GPS track and the deviation alerts.
+ * While the street route loads, or when it cannot be found, the stops are joined by a dashed straight line.
  */
 const props = defineProps({
   stops: { type: Array, default: () => [] },
@@ -16,6 +18,7 @@ const props = defineProps({
 const mapElement = ref();
 let map = null;
 let layer = null;
+let drawId = 0;
 
 const stopIcon = (label, color) => L.divIcon({
   className: 'route-map-stop',
@@ -23,13 +26,16 @@ const stopIcon = (label, color) => L.divIcon({
   iconSize: null
 });
 
-const draw = () => {
+const draw = async () => {
   if (!map) return;
+  const current = ++drawId;
   layer.clearLayers();
   const bounds = [];
   const stopPoints = props.stops.filter(stop => stop.latitude !== null && stop.latitude !== undefined)
       .map(stop => [stop.latitude, stop.longitude]);
-  if (stopPoints.length > 1) L.polyline(stopPoints, { color: '#5b7ad6', dashArray: '6 6', weight: 3 }).addTo(layer);
+  const straightLine = stopPoints.length > 1
+      ? L.polyline(stopPoints, { color: '#5b7ad6', dashArray: '6 6', weight: 3 }).addTo(layer)
+      : null;
   props.stops.forEach(stop => {
     if (stop.latitude === null || stop.latitude === undefined) return;
     L.marker([stop.latitude, stop.longitude], { icon: stopIcon(stop.label, stop.color ?? '#0037b0') }).addTo(layer);
@@ -43,6 +49,12 @@ const draw = () => {
   }
   props.alerts.forEach(alert => L.circleMarker([alert.latitude, alert.longitude], { radius: 7, color: '#dc2626', fillOpacity: 0.7 }).addTo(layer));
   if (bounds.length) map.fitBounds(L.latLngBounds(bounds).pad(0.2));
+
+  if (!straightLine) return;
+  const streetPath = await routingApi.route(stopPoints);
+  if (!streetPath || current !== drawId || !map) return;
+  layer.removeLayer(straightLine);
+  L.polyline(streetPath, { color: '#5b7ad6', weight: 4, opacity: 0.85 }).addTo(layer).bringToBack();
 };
 
 onMounted(() => {
@@ -53,7 +65,10 @@ onMounted(() => {
 });
 
 watch(() => [props.stops, props.track, props.alerts], draw, { deep: true });
-onBeforeUnmount(() => map?.remove());
+onBeforeUnmount(() => {
+  map?.remove();
+  map = null;
+});
 </script>
 
 <template>
