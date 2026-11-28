@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-11-28
+
+### Added
+- **Maps (Shared):** Leaflet maps with OpenStreetMap tiles to pick points (`MapPicker`) and to show routes, GPS tracks and deviation alerts (`RouteMap`).
+- **Address search:** addresses are searched with OpenStreetMap Nominatim, and a clicked point fills an empty address.
+- **Street routes:** routes between stops follow the streets with the public OSRM demo server, falling back to a straight line.
+- **IAM & Profiles:** drivers and saved addresses views, profile sections and session refresh on 401.
+- **Service Execution & Monitoring:** trips with status history, live tracking, deviation alerts, incidents, IoT devices and a GPS simulator page for carriers that sends points as the phone or the simulated IoT device.
+- **Payment & Billing:** plans, per-truck subscriptions with simulated payment, freight settlements and cancellation compensations.
+- **Loyalty & Reputation:** post-trip ratings and loyalty points with redemption, reachable from the side menu.
+
+### Changed
+- Every bounded context calls the Trazza Platform API instead of mock data.
+- Incident evidence is a link to the photo or file instead of a storage key.
+- Simulated features (RENIEC check, payments, IoT devices) are labeled as simulated.
+
+### Removed
+- Payment gateway, payment transactions and receipts.
+
 ## [1.0.0] - 2026-10-05
 
 ### Added

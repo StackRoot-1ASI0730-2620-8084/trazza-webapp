@@ -1,7 +1,7 @@
 {
   "name": "trazza-web",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Trazza is a logistics web platform that connects carriers with empty return trips and merchants who need to ship goods in Lima. It is built with Domain-Driven Design (DDD) principles using Vue, Axios, Vite, PrimeVue and JavaScript.",
   "type": "module",
   "scripts": {
@@ -23,6 +23,7 @@
   "dependencies": {
     "@primeuix/themes": "^3.0.1",
     "axios": "^1.20.0",
+    "leaflet": "^1.9.4",
     "primeflex": "^4.0.0",
     "primeicons": "^8.0.1",
     "primevue": "^5.0.1",
