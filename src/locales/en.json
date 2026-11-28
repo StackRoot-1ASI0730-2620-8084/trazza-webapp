@@ -24,7 +24,8 @@
     "shipment-requests": "My shipments",
     "iot-devices": "IoT devices",
     "trips": "Trips",
-    "points": "Points"
+    "points": "Points",
+    "gps-simulator": "GPS simulator"
   },
   "menu": {
     "carrier-account": "Carrier account",
@@ -1116,5 +1117,27 @@
     "vehicle-not-found": "The truck does not exist.",
     "volume-invalid": "The volume must be greater than 0.",
     "weight-invalid": "The weight must be greater than 0 and up to 30,000 kg."
+  },
+  "gps-simulator": {
+    "title": "GPS simulator",
+    "subtitle": "Sends points to a trip on the road as if they came from the phone or the truck's IoT device. It is a demo tool for the prototype.",
+    "empty": "You have no picked-up or in-transit trips. Mark a trip as picked up first.",
+    "trip": "Trip",
+    "source": "Point source",
+    "sources": {
+      "iot": "Simulated IoT device",
+      "phone": "Carrier's phone"
+    },
+    "interval": "Seconds between points",
+    "steps": "Points per leg",
+    "deviate": "Deviate about 3 km (triggers an alert)",
+    "start": "Start",
+    "stop": "Stop",
+    "reload": "Reload trips",
+    "started": "Simulation started: {total} points.",
+    "stopped": "Simulation stopped.",
+    "arrived": "Reached the destination. Mark the delivery from the trip.",
+    "point-sent": "Point {index}/{total} sent.",
+    "alert": "Deviation alert: {km} km."
   }
 }

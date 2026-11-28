@@ -24,7 +24,8 @@
     "shipment-requests": "Mis envíos",
     "iot-devices": "Dispositivos IoT",
     "trips": "Viajes",
-    "points": "Puntos"
+    "points": "Puntos",
+    "gps-simulator": "Simulador GPS"
   },
   "menu": {
     "carrier-account": "Cuenta de transportista",
@@ -1116,5 +1117,27 @@
     "vehicle-not-found": "El camión no existe.",
     "volume-invalid": "El volumen debe ser mayor a 0.",
     "weight-invalid": "El peso debe ser mayor a 0 y hasta 30 000 kg."
+  },
+  "gps-simulator": {
+    "title": "Simulador de GPS",
+    "subtitle": "Envía puntos a un viaje en curso como si fueran del celular o del dispositivo IoT del camión. Es una herramienta para la demo del prototipo.",
+    "empty": "No tienes viajes recogidos o en tránsito. Marca el recojo de un viaje primero.",
+    "trip": "Viaje",
+    "source": "Fuente de los puntos",
+    "sources": {
+      "iot": "Dispositivo IoT simulado",
+      "phone": "Celular del transportista"
+    },
+    "interval": "Segundos entre puntos",
+    "steps": "Puntos por tramo",
+    "deviate": "Desviar unos 3 km (provoca una alerta)",
+    "start": "Iniciar",
+    "stop": "Detener",
+    "reload": "Recargar viajes",
+    "started": "Simulación iniciada: {total} puntos.",
+    "stopped": "Simulación detenida.",
+    "arrived": "Llegó al destino. Marca la entrega desde el viaje.",
+    "point-sent": "Punto {index}/{total} enviado.",
+    "alert": "Alerta de desvío: {km} km."
   }
 }

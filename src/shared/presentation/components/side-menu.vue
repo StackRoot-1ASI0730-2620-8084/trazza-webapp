@@ -19,6 +19,7 @@ const carrierItems = [
   { label: 'option.vehicles',         icon: 'pi pi-car',           to: { name: 'iam-vehicles' } },
   { label: 'option.drivers',          icon: 'pi pi-id-card',       to: { name: 'iam-drivers' } },
   { label: 'option.iot-devices',      icon: 'pi pi-wifi',          to: { name: 'execution-iot-devices' } },
+  { label: 'option.gps-simulator',    icon: 'pi pi-send',          to: { name: 'execution-gps-simulator' } },
   { label: 'option.ratings',          icon: 'pi pi-star',          to: { name: 'reputation-ratings' } },
   { label: 'option.points',           icon: 'pi pi-gift',          to: { name: 'reputation-points' } },
   { label: 'option.plan-billing',     icon: 'pi pi-credit-card',   to: { name: 'billing-plans' } },
