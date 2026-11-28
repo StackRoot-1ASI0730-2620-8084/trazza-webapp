@@ -20,6 +20,7 @@ const carrierItems = [
   { label: 'option.drivers',          icon: 'pi pi-id-card',       to: { name: 'iam-drivers' } },
   { label: 'option.iot-devices',      icon: 'pi pi-wifi',          to: { name: 'execution-iot-devices' } },
   { label: 'option.ratings',          icon: 'pi pi-star',          to: { name: 'reputation-ratings' } },
+  { label: 'option.points',           icon: 'pi pi-gift',          to: { name: 'reputation-points' } },
   { label: 'option.plan-billing',     icon: 'pi pi-credit-card',   to: { name: 'billing-plans' } },
   { label: 'option.saved-addresses',  icon: 'pi pi-bookmark',      to: { name: 'iam-saved-addresses' } },
   { label: 'option.profile',          icon: 'pi pi-user',          to: { name: 'iam-profile' } }
@@ -31,6 +32,7 @@ const merchantItems = [
   { label: 'option.proposals',          icon: 'pi pi-comments',    to: { name: 'matchmaking-proposals' } },
   { label: 'option.trips',              icon: 'pi pi-map-marker',  to: { name: 'execution-trips' } },
   { label: 'option.ratings',            icon: 'pi pi-star',        to: { name: 'reputation-ratings' } },
+  { label: 'option.points',           icon: 'pi pi-gift',          to: { name: 'reputation-points' } },
   { label: 'option.plan-billing',       icon: 'pi pi-credit-card', to: { name: 'billing-settlements' } },
   { label: 'option.saved-addresses',    icon: 'pi pi-bookmark',    to: { name: 'iam-saved-addresses' } },
   { label: 'option.profile',            icon: 'pi pi-user',        to: { name: 'iam-profile' } }
