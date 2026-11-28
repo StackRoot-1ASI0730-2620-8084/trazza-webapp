@@ -3,10 +3,13 @@ import {onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import {geocodingApi} from "../../infrastructure/geocoding-api.js";
+import {useErrorHandler} from "../composables/use-error-handler.js";
 
 /**
  * Address field with a map: the user writes the address and clicks the exact point on the map.
  * The value is { address, latitude, longitude } with real coordinates (SRID 4326).
+ * The address can be searched with OpenStreetMap Nominatim, and a clicked point fills an empty address.
  */
 const props = defineProps({
   modelValue: { type: Object, default: () => ({ address: '', latitude: null, longitude: null }) },
@@ -15,7 +18,9 @@ const props = defineProps({
   inputId: { type: String, required: true }
 });
 const emit = defineEmits(['update:modelValue']);
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const { showError } = useErrorHandler();
+const searching = ref(false);
 
 const LIMA = [-12.0464, -77.0428];
 const mapElement = ref();
@@ -38,6 +43,32 @@ const useSaved = (saved) => {
   placeMarker(saved.latitude, saved.longitude, true);
 };
 
+const searchAddress = async () => {
+  const address = (props.modelValue?.address ?? '').trim();
+  if (!address) return showError(new Error('validation.address-required'));
+  searching.value = true;
+  try {
+    const result = await geocodingApi.search(address, locale.value);
+    if (!result) return showError(new Error('errors.address-not-found'));
+    update({ latitude: result.latitude, longitude: result.longitude });
+    placeMarker(result.latitude, result.longitude, true);
+  } catch (error) {
+    showError(error);
+  } finally {
+    searching.value = false;
+  }
+};
+
+const fillAddress = async (latitude, longitude) => {
+  if ((props.modelValue?.address ?? '').trim()) return;
+  try {
+    const address = await geocodingApi.reverse(latitude, longitude, locale.value);
+    if (address && !(props.modelValue?.address ?? '').trim()) update({ address });
+  } catch {
+    // The address stays empty; the user can still write it.
+  }
+};
+
 const useMyLocation = () => {
   navigator.geolocation?.getCurrentPosition(position => {
     const { latitude, longitude } = position.coords;
@@ -54,6 +85,7 @@ onMounted(() => {
     const longitude = Number(event.latlng.lng.toFixed(6));
     update({ latitude, longitude });
     placeMarker(latitude, longitude);
+    fillAddress(latitude, longitude);
   });
   placeMarker(props.modelValue?.latitude, props.modelValue?.longitude, props.modelValue?.latitude !== null);
 });
@@ -67,7 +99,8 @@ onBeforeUnmount(() => map?.remove());
     <label :for="inputId" class="trazza-label">{{ label }}</label>
     <div class="flex flex-wrap gap-2">
       <pv-input-text :id="inputId" class="flex-1" :model-value="modelValue.address" :placeholder="t('map.address-placeholder')"
-                     @update:model-value="value => update({ address: value })"/>
+                     @update:model-value="value => update({ address: value })" @keydown.enter.prevent="searchAddress"/>
+      <pv-button icon="pi pi-search" outlined :loading="searching" v-tooltip.top="t('map.search')" :aria-label="t('map.search')" @click="searchAddress"/>
       <pv-select v-if="savedAddresses.length" v-model="selectedSaved" :options="savedAddresses" option-label="label"
                  :placeholder="t('map.saved-addresses')" class="w-full md:w-14rem" @change="useSaved(selectedSaved)"/>
       <pv-button icon="pi pi-map-marker" outlined v-tooltip.top="t('map.my-location')" :aria-label="t('map.my-location')" @click="useMyLocation"/>
