@@ -69,7 +69,9 @@
     "geolocation-unavailable": "This browser cannot share its location.",
     "geolocation-denied": "Location permission was denied.",
     "invalid-request": "Some fields are invalid.",
-    "session-expired": "Your session expired. Sign in again."
+    "session-expired": "Your session expired. Sign in again.",
+    "geocoding-failed": "The address could not be searched. Mark the point on the map.",
+    "address-not-found": "We could not find that address. Try adding the district or mark the point on the map."
   },
   "alerts": {
     "offers-waiting": "You have {count} offer(s) waiting for your answer",
@@ -1006,7 +1008,8 @@
     "click-hint": "Click on the map to set the exact point.",
     "my-location": "Use my location",
     "saved-addresses": "Saved addresses",
-    "selected-point": "Point: {latitude}, {longitude}"
+    "selected-point": "Point: {latitude}, {longitude}",
+    "search": "Find address on the map"
   },
   "iot": {
     "empty": "You have no IoT devices. They are loaned with the IoT plan.",

@@ -69,7 +69,9 @@
     "geolocation-unavailable": "Este navegador no puede compartir su ubicación.",
     "geolocation-denied": "Se negó el permiso de ubicación.",
     "invalid-request": "Algunos campos no son válidos.",
-    "session-expired": "Tu sesión expiró. Inicia sesión de nuevo."
+    "session-expired": "Tu sesión expiró. Inicia sesión de nuevo.",
+    "geocoding-failed": "No se pudo buscar la dirección. Marca el punto en el mapa.",
+    "address-not-found": "No encontramos esa dirección. Prueba con distrito o marca el punto en el mapa."
   },
   "alerts": {
     "offers-waiting": "Tienes {count} oferta(s) esperando tu respuesta",
@@ -1006,7 +1008,8 @@
     "click-hint": "Haz clic en el mapa para marcar el punto exacto.",
     "my-location": "Usar mi ubicación",
     "saved-addresses": "Direcciones guardadas",
-    "selected-point": "Punto: {latitude}, {longitude}"
+    "selected-point": "Punto: {latitude}, {longitude}",
+    "search": "Buscar dirección en el mapa"
   },
   "iot": {
     "empty": "No tienes dispositivos IoT. Se prestan con el plan IoT.",
