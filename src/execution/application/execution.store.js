@@ -85,9 +85,11 @@ async function reportIncident(tripId, { type, description }) {
     return new Incident((await api.reportIncident(tripId, { type, description: text })).data);
 }
 
-async function addEvidence(tripId, incidentId, s3Key) {
-    if (!(s3Key ?? '').trim()) throw new Error('validation.evidence-required');
-    return (await api.addEvidence(tripId, incidentId, s3Key.trim())).data;
+/** Evidence is a link to the photo or file (for example a shared Drive file); the prototype stores no files. */
+async function addEvidence(tripId, incidentId, link) {
+    const value = (link ?? '').trim();
+    if (!/^https?:\/\/\S+$/i.test(value)) throw new Error('validation.evidence-required');
+    return (await api.addEvidence(tripId, incidentId, value)).data;
 }
 
 async function resolveIncident(tripId, incidentId, resolution) {

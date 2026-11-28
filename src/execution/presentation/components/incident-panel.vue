@@ -7,7 +7,7 @@ import {useErrorHandler} from "../../../shared/presentation/composables/use-erro
 import {formatDateTime, statusKey, statusSeverity} from "../../../shared/presentation/formatters.js";
 
 /**
- * Incidents of a trip: either party reports them and adds evidence (S3 keys); either party records the resolution.
+ * Incidents of a trip: either party reports them and adds evidence (links to photos or files); either party records the resolution.
  */
 const props = defineProps({
   tripId: { type: String, required: true },
@@ -21,6 +21,7 @@ const reportVisible = ref(false);
 const form = reactive({ type: 'DELAY', description: '' });
 const evidenceKey = reactive({});
 const resolution = reactive({});
+const isLink = (value) => /^https?:\/\//i.test(value ?? '');
 const typeOptions = Incident.TYPES.map(type => ({ value: type, label: () => t(`incident.types.${statusKey(type)}`) }));
 
 const load = async () => {
@@ -81,7 +82,11 @@ defineExpose({ load });
       </div>
       <div class="text-sm">{{ incident.description }}</div>
       <div class="text-xs trazza-muted">{{ formatDateTime(incident.reportedAt, locale) }}</div>
-      <div v-for="evidence in incident.evidences" :key="evidence.id" class="text-xs"><i class="pi pi-paperclip"></i> {{ evidence.s3Key }}</div>
+      <div v-for="evidence in incident.evidences" :key="evidence.id" class="text-xs">
+        <i class="pi pi-paperclip"></i>
+        <a v-if="isLink(evidence.s3Key)" :href="evidence.s3Key" target="_blank" rel="noopener noreferrer" class="ml-1">{{ evidence.s3Key }}</a>
+        <span v-else class="ml-1">{{ evidence.s3Key }}</span>
+      </div>
       <div v-if="incident.isResolved" class="text-sm"><span class="trazza-label">{{ t('incident.resolution') }}:</span> {{ incident.resolution }}</div>
       <template v-else>
         <div class="flex gap-2">
