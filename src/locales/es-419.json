@@ -42,7 +42,10 @@
     "merchant": "Emprendedor"
   },
   "footer": {
-    "copyright": "© 2026 Trazza · Viajes de retorno que mueven Lima"
+    "copyright": "© 2026 Trazza · Viajes de retorno que mueven Lima",
+    "terms": "Términos y Condiciones",
+    "privacy": "Política de Privacidad",
+    "legal": "Enlaces legales"
   },
   "actions": {
     "accept": "Aceptar",
