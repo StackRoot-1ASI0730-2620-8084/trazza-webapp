@@ -12,7 +12,7 @@ const request = async (path, params, language) => {
     const wait = lastRequestAt + MIN_INTERVAL_MS - Date.now();
     if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
     lastRequestAt = Date.now();
-    const query = new URLSearchParams({ format: 'jsonv2', ...params, 'accept-language': language });
+    const query = new URLSearchParams({ format: 'jsonv2', ...params, 'accept-language': `${language},${language.split('-')[0]}` });
     const response = await fetch(`${NOMINATIM_URL}${path}?${query}`).catch(() => null);
     if (!response?.ok) throw new Error('errors.geocoding-failed');
     return response.json();
@@ -24,7 +24,7 @@ export const geocodingApi = {
      * @param {string} language - UI language.
      * @returns {Promise<?{address: string, latitude: number, longitude: number}>} Best match in Peru, preferring Lima.
      */
-    async search(address, language = 'es') {
+    async search(address, language = 'es-419') {
         const results = await request('/search', { q: address, countrycodes: 'pe', viewbox: LIMA_VIEWBOX, limit: '1' }, language);
         if (!results.length) return null;
         const [best] = results;
@@ -34,7 +34,7 @@ export const geocodingApi = {
     /**
      * @returns {Promise<?string>} Readable address of a point.
      */
-    async reverse(latitude, longitude, language = 'es') {
+    async reverse(latitude, longitude, language = 'es-419') {
         const result = await request('/reverse', { lat: String(latitude), lon: String(longitude), zoom: '18' }, language);
         return result?.display_name ?? null;
     }

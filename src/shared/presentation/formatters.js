@@ -2,37 +2,37 @@
  * Formats an ISO date (YYYY-MM-DD or full ISO string) as a short localized date.
  *
  * @param {string|Date|null} value - Date to format.
- * @param {string} [locale='en'] - Active locale.
+ * @param {string} [locale='en-US'] - Active locale.
  * @returns {string} Formatted date or a dash when empty.
  */
-export const formatDate = (value, locale = 'en') => {
+export const formatDate = (value, locale = 'en-US') => {
     if (!value) return '—';
     const date = typeof value === 'string' && value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value);
-    return date.toLocaleDateString(locale === 'es' ? 'es-PE' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 /**
  * Formats an ISO date-time as a localized time (HH:mm).
  *
  * @param {string|Date|null} value - Date-time to format.
- * @param {string} [locale='en'] - Active locale.
+ * @param {string} [locale='en-US'] - Active locale.
  * @returns {string} Formatted time or a dash when empty.
  */
-export const formatTime = (value, locale = 'en') => {
+export const formatTime = (value, locale = 'en-US') => {
     if (!value) return '—';
-    return new Date(value).toLocaleTimeString(locale === 'es' ? 'es-PE' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+    return new Date(value).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 };
 
 /**
  * Formats an ISO date-time as a localized short date and time.
  *
  * @param {string|Date|null} value - Date-time to format.
- * @param {string} [locale='en'] - Active locale.
+ * @param {string} [locale='en-US'] - Active locale.
  * @returns {string} Formatted date-time or a dash when empty.
  */
-export const formatDateTime = (value, locale = 'en') => {
+export const formatDateTime = (value, locale = 'en-US') => {
     if (!value) return '—';
-    return new Date(value).toLocaleString(locale === 'es' ? 'es-PE' : 'en-GB', {
+    return new Date(value).toLocaleString(locale, {
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
 };
