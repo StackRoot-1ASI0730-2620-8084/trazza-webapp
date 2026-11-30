@@ -1,10 +1,10 @@
 <script setup>
 import {computed, ref, watch} from "vue";
 import {useRoute, useRouter} from "vue-router";
-import {useI18n} from "vue-i18n";
 import SideMenu from "./side-menu.vue";
 import TopBar from "./top-bar.vue";
 import LanguageSwitcher from "./language-switcher.vue";
+import AppFooter from "./app-footer.vue";
 import useIamStore from "../../../iam/application/iam.store.js";
 import useMatchmakingStore from "../../../matchmaking/application/matchmaking.store.js";
 import useExecutionStore from "../../../execution/application/execution.store.js";
@@ -12,7 +12,6 @@ import useBillingStore from "../../../billing/application/billing.store.js";
 import useReputationStore from "../../../reputation/application/reputation.store.js";
 import {useErrorHandler} from "../composables/use-error-handler.js";
 
-const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const iamStore = useIamStore();
@@ -70,7 +69,7 @@ watch(() => [iamStore.isSignedIn.value, iamStore.activeRole.value], ([signedIn])
     <main class="flex-1 flex align-items-start md:align-items-center justify-content-center p-3">
       <router-view/>
     </main>
-    <footer class="text-center text-sm trazza-muted p-3">{{ t('footer.copyright') }}</footer>
+    <app-footer/>
   </div>
   <div v-else class="app-shell flex min-h-screen">
     <aside class="hidden lg:block sidebar">
@@ -84,6 +83,7 @@ watch(() => [iamStore.isSignedIn.value, iamStore.activeRole.value], ([signedIn])
       <main class="flex-1">
         <router-view/>
       </main>
+      <app-footer/>
     </div>
   </div>
 </template>
