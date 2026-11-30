@@ -1,6 +1,7 @@
 import axios from "axios";
 import {iamInterceptor} from "../../iam/infrastructure/iam.interceptor.js";
 import {sessionStorage} from "../../iam/infrastructure/session.storage.js";
+import i18n from "../../i18n.js";
 
 const platformApi = import.meta.env.VITE_TRAZZA_PLATFORM_API_URL;
 const authenticationPath = import.meta.env.VITE_AUTHENTICATION_ENDPOINT_PATH ?? '/authentication';
@@ -33,6 +34,11 @@ export class BaseApi {
             headers: { 'Content-Type': 'application/json' }
         });
         this._http.interceptors.request.use(iamInterceptor);
+        // The platform localizes its messages from Accept-Language (en-US or es-419).
+        this._http.interceptors.request.use(config => {
+            config.headers['Accept-Language'] = i18n.global.locale.value;
+            return config;
+        });
         this._http.interceptors.response.use(response => response, async error => {
             const request = error.config;
             const isAuthCall = request?.url?.startsWith(authenticationPath);

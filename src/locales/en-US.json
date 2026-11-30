@@ -42,7 +42,10 @@
     "merchant": "Merchant"
   },
   "footer": {
-    "copyright": "© 2026 Trazza · Return trips that move Lima"
+    "copyright": "© 2026 Trazza · Return trips that move Lima",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "legal": "Legal links"
   },
   "actions": {
     "accept": "Accept",
