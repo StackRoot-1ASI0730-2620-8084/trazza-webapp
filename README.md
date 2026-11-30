@@ -24,89 +24,61 @@ The front-end is a Vue 3 + Vite application organized with Domain-Driven Design 
 
 ## Bounded Contexts
 
-| Bounded Context | Folder | Type | Aggregates / Entities |
+| Bounded Context | Folder | Type | Domain model |
 |:--|:--|:--|:--|
-| IAM & Profiles (Identity & Profile Management) | `src/iam` | Generic | `User` (AR), `CarrierProfile` (AR) → `Vehicle`, `MerchantProfile` (AR) |
-| Matchmaking & Routing | `src/matchmaking` | **Core** | `ReturnRoute` (AR), `FreightRequest` (AR), `MatchProposal` (AR) |
-| Service Execution & Monitoring (IoT & Transit) | `src/execution` | Supporting | `Shipment` (AR, *ViajeLogistico*) → `Incident` |
-| Payment & Billing | `src/billing` | Generic | `PaymentTransaction` (AR), `Receipt` (AR, *Comprobante*) |
-| Loyalty & Reputation | `src/reputation` | Supporting | `Rating` (AR, *Calificacion*) |
-| Shared Kernel | `src/shared` | Shared | `Money`, `Address`, `GeoLocation`, Lima districts catalog |
+| IAM & Profiles | `src/iam` | Generic | `User`, `Vehicle`, `Driver`, `SavedAddress` + value objects `Dni`, `Ruc`, `Email`, `Phone`, `LicensePlate`, `UserRole` |
+| Matchmaking & Routing | `src/matchmaking` | **Core** | `ReturnRoute`, `ShipmentRequest`, `MatchProposal`, `Message`, `Place` |
+| Service Execution & Monitoring | `src/execution` | Supporting | `Trip`, `TrackingPoint`, `DeviationAlert`, `Incident`, `IotDevice` |
+| Payment & Billing | `src/billing` | Generic | `Plan`, `Subscription`, `FreightSettlement`, `CancellationCompensation` |
+| Loyalty & Reputation | `src/reputation` | Supporting | `Rating`, `LoyaltyEntry`, `LoyaltyAccount` |
+| Shared Kernel | `src/shared` | Shared | `Money`, `GeoLocation`, `BaseApi`, `BaseEndpoint`, geocoding and routing adapters |
 
-### IAM & Profiles Context
-- Registers carriers (DNI) and merchants (RUC), signs users in and out and keeps the session.
-- `CarrierProfile` owns the fleet: plates are unique inside the aggregate (`addVehicle`, `updateVehicle`, `removeVehicle`).
-- Value objects: `Email`, `Phone`, `Dni`, `Ruc`, `LicensePlate`, `LoadCapacity`, `UserRole`.
-- Commands: `SignInCommand`, `SignUpCommand`.
-- Infrastructure: `IamApi`, `ProfileApi`, assemblers, `iamInterceptor`, `authenticationGuard` (authentication + role check).
-
-### Matchmaking & Routing Context (Core Domain)
-- `ReturnRoute`: free capacity on the way back, time window, accepted cargo types and maximum detour. Its factory validates the date and that the capacity does not exceed the selected vehicle.
-- `FreightRequest`: goods to ship with pickup window and optional offered rate (`draft → open → matched | cancelled`).
-- `MatchProposal`: rate negotiation (`pending → counteroffer → accepted → matched`, or `rejected` / `closed`). Parties take turns; only the merchant confirms a match.
-- `RouteMatchingService` (domain service): estimates road distances, calculates the detour of a load for a route and evaluates compatibility (date, time window, cargo type, capacity and detour).
-- Value objects: `TimeWindow`, `Cargo`, `CargoType`, `Detour`, `RouteStatus`, `RequestStatus`, `ProposalStatus`.
-
-### Service Execution & Monitoring Context
-- `Shipment` controls the trip after a confirmed match: pickup, live location, deviation alerts (more than 2 km away from the planned route), delivery (requires acknowledgment when the vehicle is more than 1 km away from the delivery point), reception by the merchant and incidents.
-- `Incident` (child entity) can be reported while the shipment is active or up to 48 hours after delivery.
-- Value objects: `ShipmentStatus`, `IncidentType` (and `GeoLocation` from the Shared Kernel).
-
-### Payment & Billing Context
-- Trazza charges only its own subscription (Free: 5 publications per month, Pro: unlimited). Freight rates are agreed between the parties without commission.
-- `PaymentTransaction` charges a plan through the `PaymentGateway` adapter and sets the paid period.
-- `Receipt` issues a *boleta* (customer with DNI) or a *factura* (customer with RUC) and breaks down the 18% IGV.
-- Value objects: `SubscriptionPlan`, `PaymentMethod` (Luhn validation, only brand and last four digits are kept), `PaymentStatus`, `ReceiptType`.
-
-### Loyalty & Reputation Context
-- `Rating` records the evaluation one party gives to the other after a delivered shipment (1 to 5 stars, highlight tags and comment). A user cannot rate itself or rate the same shipment twice.
-- Value objects: `Score`, `RatingTarget`.
-
-### Shared Kernel
-- `Money`, `Address` and `GeoLocation` value objects, used by several contexts.
-- `LimaDistricts` catalog with the coordinates of each district, used to validate addresses and estimate distances.
-- `BaseApi` and `BaseEndpoint` HTTP infrastructure, the notification store and the application layout.
+- **IAM & Profiles**: sign-up (carrier with DNI, merchant with RUC), sign-in with JWT and refresh token, simulated identity verification, vehicles, drivers and saved addresses.
+- **Matchmaking & Routing**: carriers publish return routes, merchants publish shipment requests; the platform suggests compatible pairs by corridor and distance, and both parties negotiate the rate and chat inside a match proposal.
+- **Service Execution & Monitoring**: trips created from accepted proposals, GPS tracking points (phone or simulated IoT device), deviation alerts, incidents with evidence links and the GPS simulator.
+- **Payment & Billing**: monitoring plans and subscriptions (simulated payment), freight settlements marked as paid by the merchant and confirmed by the carrier, and compensations for cancellations on route. Trazza does not take a commission on freight rates.
+- **Loyalty & Reputation**: mutual ratings after a confirmed trip and a loyalty points ledger.
 
 ## Project Structure (DDD-Oriented)
 ```text
 src/
   iam/                          # IAM & Profiles bounded context
-    domain/model/               # User, CarrierProfile, Vehicle, MerchantProfile + value objects
+    domain/model/               # User, Vehicle, Driver, SavedAddress + value objects
     domain/commands/            # SignInCommand, SignUpCommand
-    application/                # iam.store.js, profile.store.js (reactive stores)
-    infrastructure/             # IamApi, ProfileApi, assemblers, interceptor, guard
+    application/                # iam.store.js, fleet.store.js (reactive stores)
+    infrastructure/             # IamApi, assembler, session storage, interceptor, guard
     presentation/               # Views, components and iam-routes.js
 
   matchmaking/                  # Matchmaking & Routing bounded context (core)
-    domain/model/               # ReturnRoute, FreightRequest, MatchProposal + value objects
-    domain/services/            # RouteMatchingService
+    domain/model/               # ReturnRoute, ShipmentRequest, MatchProposal, Message, Place
+    domain/commands/            # Matchmaking commands
     application/                # matchmaking.store.js
-    infrastructure/             # MatchmakingApi and assemblers
+    infrastructure/             # MatchmakingApi and assembler
     presentation/               # Views, components and matchmaking-routes.js
 
   execution/                    # Service Execution & Monitoring bounded context
-    domain/model/               # Shipment, Incident + value objects
+    domain/model/               # Trip, TrackingPoint, DeviationAlert, Incident, IotDevice
     application/                # execution.store.js
-    infrastructure/             # ExecutionApi and assemblers
+    infrastructure/             # ExecutionApi
     presentation/               # Views, components and execution-routes.js
 
   billing/                      # Payment & Billing bounded context
-    domain/model/               # PaymentTransaction, Receipt + value objects
+    domain/model/               # Plan, Subscription, FreightSettlement, CancellationCompensation
     application/                # billing.store.js
-    infrastructure/             # BillingApi, PaymentGateway and assemblers
+    infrastructure/             # BillingApi
     presentation/               # Views, components and billing-routes.js
 
   reputation/                   # Loyalty & Reputation bounded context
-    domain/model/               # Rating + value objects
+    domain/model/               # Rating, LoyaltyEntry, LoyaltyAccount
     application/                # reputation.store.js
     infrastructure/             # ReputationApi and assembler
     presentation/               # Views, components and reputation-routes.js
 
   shared/                       # Shared kernel and cross-context concerns
-    domain/model/               # Money, Address, GeoLocation, LimaDistricts
+    domain/model/               # Money, GeoLocation
     application/                # notification.store.js
-    infrastructure/             # BaseApi, BaseEndpoint
-    presentation/               # Layout, side menu, top bar, dashboard, formatters, composables
+    infrastructure/             # BaseApi, BaseEndpoint, Nominatim geocoding, OSRM routing
+    presentation/               # Layout, side menu, top bar, footer, maps, dashboard, formatters, composables
 
   locales/                      # en-US.json, es-419.json
   router.js                     # Route composition and global guard
@@ -125,7 +97,7 @@ src/
 ### Application Layer
 - One store per bounded context built with Vue native reactivity (`reactive({})` for state and `computed` for derived data).
 - Stores orchestrate use cases: they build domain objects, call infrastructure gateways, map responses through assemblers and keep the UI-facing state.
-- Cross-context collaboration happens here (for example, confirming a match in Matchmaking opens a shipment in Execution and checks the plan limits in Billing).
+- Cross-context rules (for example, creating a trip when a proposal is accepted) are enforced by the Trazza Platform API; the stores refresh the affected contexts.
 
 ### Infrastructure Layer
 - API gateways extend `BaseApi` and use `BaseEndpoint` for REST operations.
